@@ -115,13 +115,17 @@
    (->LengthPrefixedCodec max-frame-bytes)))
 
 
-(defn bytes->edn [^bytes ba]
+(defn bytes->edn 
+  "Decode a byte array into EDN data."
+  [^bytes ba]
   (with-open [r (-> (ByteArrayInputStream. ba)
                     (io/reader :encoding "UTF-8")
                     (PushbackReader.))]
     (edn/read r)))
 
-(defn edn->bytes [data]
+(defn edn->bytes 
+  "Encode EDN data into a byte array."
+  [data]
   (with-open [baos (ByteArrayOutputStream.)
               w    (io/writer baos :encoding "UTF-8")]
     (binding [*out*          w
