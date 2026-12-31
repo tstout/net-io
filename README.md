@@ -1,7 +1,7 @@
 # net-io
 
-A small Clojure TCP framing library for Java 25+. It uses blocking sockets and
-virtual threads.
+
+A Clojure TCP framing library for Java 25+ based on blocking sockets and virtual threads.
 
 ## Usage
 

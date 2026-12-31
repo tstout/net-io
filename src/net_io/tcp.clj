@@ -281,25 +281,26 @@
   virtual thread. :on-error is called as (on-error connection error); the
   connection is nil for listener-level errors."
   [{:keys [port bind-address backlog max-connections]
-    :or {backlog 50 max-connections 64}
-    :as options}]
+    :or   {backlog         50 
+           max-connections 64}
+    :as   options}]
   (when-not (and (integer? port) (<= 0 port 65535))
     (throw (IllegalArgumentException. ":port must be between 0 and 65535")))
   (when-not (and (integer? backlog) (<= 1 backlog Integer/MAX_VALUE))
     (throw (IllegalArgumentException.
-             ":backlog must be positive and fit in a Java integer")))
+            ":backlog must be positive and fit in a Java integer")))
   (when-not (and (integer? max-connections)
                  (<= 1 max-connections Integer/MAX_VALUE))
     (throw (IllegalArgumentException.
-             ":max-connections must be positive and fit in a Java integer")))
+            ":max-connections must be positive and fit in a Java integer")))
   (validate-socket-options! options)
-  (let [codec (codec! options)
-        on-frame (handler! options :on-frame)
-        on-error (or (optional-handler options :on-error) default-on-error)
-        on-close (optional-handler options :on-close)
-        server-socket (ServerSocket.)
-        connections (ConcurrentHashMap.)
-        executor (Executors/newVirtualThreadPerTaskExecutor)
+  (let [codec            (codec! options)
+        on-frame         (handler! options :on-frame)
+        on-error         (or (optional-handler options :on-error) default-on-error)
+        on-close         (optional-handler options :on-close)
+        server-socket    (ServerSocket.)
+        connections      (ConcurrentHashMap.)
+        executor         (Executors/newVirtualThreadPerTaskExecutor)
         connection-slots (Semaphore. max-connections)]
     (try
       (.setReuseAddress server-socket true)
@@ -312,7 +313,7 @@
                                           (int port))
                       :else
                       (throw (IllegalArgumentException.
-                               ":bind-address must be an InetAddress or string")))]
+                              ":bind-address must be an InetAddress or string")))]
         (.bind server-socket address backlog))
       (let [server (->TcpServer server-socket
                                 executor
@@ -328,9 +329,9 @@
                                               :frame-timeout-ms
                                               :tcp-no-delay?]))]
         (Thread/startVirtualThread
-          ^Runnable
-          (reify Runnable
-            (run [_] (run-accept-loop! server))))
+         ^Runnable
+         (reify Runnable
+           (run [_] (run-accept-loop! server))))
         server)
       (catch IOException error
         (.close server-socket)
@@ -355,15 +356,15 @@
     (throw (IllegalArgumentException. ":host must be a string")))
   (when-not (and (integer? port) (<= 1 port 65535))
     (throw (IllegalArgumentException. ":port must be between 1 and 65535")))
-  (let [codec (codec! options)
-        on-frame (handler! options :on-frame)
-        on-error (or (optional-handler options :on-error) default-on-error)
-        on-close (optional-handler options :on-close)
+  (let [codec           (codec! options)
+        on-frame        (handler! options :on-frame)
+        on-error        (or (optional-handler options :on-error) default-on-error)
+        on-close        (optional-handler options :on-close)
         connect-timeout (get options :connect-timeout-ms 10000)]
     (when-not (and (integer? connect-timeout)
                    (<= 0 connect-timeout Integer/MAX_VALUE))
       (throw (IllegalArgumentException.
-               ":connect-timeout-ms must be a non-negative integer")))
+              ":connect-timeout-ms must be a non-negative integer")))
     (validate-socket-options! options)
     (let [socket (Socket.)]
       (try
@@ -372,11 +373,11 @@
                   connect-timeout)
         (configure-socket! socket options)
         (let [connection (connection socket
-                                      codec
-                                      on-frame
-                                      on-error
-                                      on-close
-                                      (get options :frame-timeout-ms 0))]
+                                     codec
+                                     on-frame
+                                     on-error
+                                     on-close
+                                     (get options :frame-timeout-ms 0))]
           (start-reader! connection)
           connection)
         (catch IOException error
@@ -385,3 +386,30 @@
         (catch RuntimeException error
           (.close socket)
           (throw error))))))
+
+(comment 
+  (require '[net-io.core :as net])
+
+  (def server
+    (net/listen! {:port 9000
+                  :on-frame (fn [connection message]
+                              (net/send! connection message))}))
+  
+  (def client
+    (net/connect! "127.0.0.1" 9000
+                  {:on-frame (fn [_ message] 
+                               (println "received" (-> message 
+                                                       :payload 
+                                                       frame/bytes->edn)))}))
+  
+  (net/send! client (net/frame (frame/edn->bytes {:msg "Hello!"}))) 
+
+  
+  (net/close! client)
+  (net/close! server)
+
+  client
+  server
+
+  ;;
+  )

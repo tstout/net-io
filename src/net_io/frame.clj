@@ -1,7 +1,14 @@
 (ns net-io.frame
-  (:import (java.io ByteArrayOutputStream EOFException IOException InputStream
-                    OutputStream)
-           (java.nio ByteBuffer ByteOrder)))
+  (:import (java.io ByteArrayOutputStream 
+                    EOFException 
+                    IOException 
+                    InputStream
+                    OutputStream
+                    ByteArrayInputStream 
+                    PushbackReader)
+           (java.nio ByteBuffer ByteOrder))
+  (:require [clojure.edn :as edn]
+            [clojure.java.io :as io]))
 
 (def ^:const magic 0xDEADBEEF)
 (def ^:private magic-bytes 4)
@@ -106,3 +113,30 @@
      (throw (IllegalArgumentException.
               "max-frame-bytes must be non-negative and fit in a Java array")))
    (->LengthPrefixedCodec max-frame-bytes)))
+
+
+(defn bytes->edn [^bytes ba]
+  (with-open [r (-> (ByteArrayInputStream. ba)
+                    (io/reader :encoding "UTF-8")
+                    (PushbackReader.))]
+    (edn/read r)))
+
+(defn edn->bytes [data]
+  (with-open [baos (ByteArrayOutputStream.)
+              w    (io/writer baos :encoding "UTF-8")]
+    (binding [*out*          w
+              *print-length* nil
+              *print-level*  nil]
+      (pr data))
+    (.flush w)
+    (.toByteArray baos)))
+
+
+(comment
+ 
+  (edn->bytes {:msg "Hello!"})
+
+  (bytes->edn (edn->bytes {:msg "Hello!"}))
+
+ ;;
+ )
