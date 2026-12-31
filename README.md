@@ -1,7 +1,7 @@
 # net-io
 
 
-A Clojure TCP framing library for Java 25+ based on blocking sockets and virtual threads.
+A TCP framing library for Java 25+ based on blocking sockets and virtual threads. It provides primitives for sending and receiving bytes over a socket.
 
 ## Usage
 
@@ -24,6 +24,9 @@ A Clojure TCP framing library for Java 25+ based on blocking sockets and virtual
 (net/close! client)
 (net/close! server)
 ```
+Note: The fundamental unit of transport is a frame. The frame is an arbitrary sequence of bytes with a specified length. This library does not assume anything regarding the encoding/format of a frame's payload,
+it's just bytes. There are a couple of convience functions to deal with EDN payloads:
+frame/edn->bytes and frame/bytes->edn
 
 `listen!` and `connect!` require an `:on-frame` callback. It runs on that
 connection's virtual thread, so a slow callback back-pressures that connection.
