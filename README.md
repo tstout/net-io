@@ -28,7 +28,8 @@ A Clojure TCP framing library for Java 25+ based on blocking sockets and virtual
 `listen!` and `connect!` require an `:on-frame` callback. It runs on that
 connection's virtual thread, so a slow callback back-pressures that connection.
 Optional `:on-error` receives `(connection error)`; the connection is `nil` for
-listener-level errors. By default, errors are printed to stderr. Optional
+listener-level errors. By default, errors are reported through
+`org.clojure/tools.logging`. Optional
 `:on-close` receives the closed connection.
 
 Listener options include `:bind-address`, `:backlog`, and `:max-connections`

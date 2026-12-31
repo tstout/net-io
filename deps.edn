@@ -24,4 +24,5 @@
      :git/sha "dfb30dd"}},
    :extra-paths ["test"],
    :main-opts   ["-m" "cognitect.test-runner" "-d" "test"]}},
+ :deps    {org.clojure/tools.logging {:mvn/version "1.3.0"}},
  :paths   ["resources" "src"]}

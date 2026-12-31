@@ -1,5 +1,6 @@
 (ns net-io.tcp
-  (:require [net-io.frame :as frame])
+  (:require [clojure.tools.logging :as log]
+            [net-io.frame :as frame])
   (:import (java.io IOException InputStream OutputStream)
            (java.lang AutoCloseable)
            (java.net InetAddress InetSocketAddress ServerSocket Socket
@@ -32,7 +33,7 @@
           (.setDaemon true))))))
 
 (defn- default-on-error [_ error]
-  (.printStackTrace ^Throwable error))
+  (log/error error "net-io TCP error"))
 
 (defn- report-error! [handler connection error]
   (handler connection error))

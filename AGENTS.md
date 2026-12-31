@@ -33,8 +33,8 @@ virtual threads. Legacy wire compatibility is not a requirement.
 - `:read-timeout-ms` is a per-blocking-read timeout. `:frame-timeout-ms` is an
   optional absolute deadline for a frame read, including waiting for the first
   byte of the next frame; zero disables it.
-- Errors go to `:on-error`, which defaults to printing to stderr. Connections
-  and servers are closeable.
+- Errors go to `:on-error`, which defaults to `org.clojure/tools.logging`.
+  Connections and servers are closeable.
 
 ## Scope and compatibility
 
